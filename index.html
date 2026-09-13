@@ -3,34 +3,575 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lloyd's Silva Store — Coming Soon</title>
+    <title>Lloyd's Silva Store - Ewa Beach, HI | Home of the $1 Shave Ice</title>
+    <meta name="description" content="Lloyd's Silva Store in Ewa Beach, Hawaii. Est. 1946, Reest. 2026. Home of the $1 Shave Ice. Kendamas, snacks, merch, notary public, and more.">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            background: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            flex-direction: column;
-        }
-        img {
-            max-width: 400px;
-            width: 80%;
-            height: auto;
-        }
-        p {
-            color: #ccc;
             font-family: Arial, Helvetica, sans-serif;
-            margin-top: 2rem;
-            font-size: 1.2rem;
+            color: #222;
+            background: #000;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        img { max-width: 100%; height: auto; display: block; }
+
+        /* ===== GSAP INITIAL STATES (prevents flash of unstyled content) ===== */
+        .hero-logo, .hero-tagline, .hero-est, .scroll-indicator {
+            opacity: 0;
+        }
+        .gs-fade {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .gs-fade-left {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+        .gs-fade-right {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+        .gs-scale {
+            opacity: 0;
+            transform: scale(0.92);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            text-align: center;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+        .hero-logo {
+            max-width: 380px;
+            width: 80%;
+            margin-bottom: 1.5rem;
+        }
+        .hero-tagline {
+            color: #fff;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .hero-est {
+            color: #9E9E9E;
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            color: #9E9E9E;
+            font-size: 0.85rem;
             letter-spacing: 0.15em;
             text-transform: uppercase;
+        }
+        .scroll-indicator::after {
+            content: '';
+            display: block;
+            width: 2px;
+            height: 24px;
+            background: #9E9E9E;
+            margin: 0.5rem auto 0;
+        }
+
+        /* ===== SECTION SHARED ===== */
+        section { padding: 4rem 1.5rem; }
+        .section-green {
+            background: #1B5E20;
+            color: #E0E0E0;
+        }
+        .section-light {
+            background: #f5f5f0;
+            color: #222;
+        }
+        .section-dark {
+            background: #111;
+            color: #E0E0E0;
+        }
+        .section-accent {
+            background: #2E7D32;
+            color: #fff;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .section-title {
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: currentColor;
+            margin: 0.75rem auto 0;
+            opacity: 0.5;
+        }
+        .section-green .section-title::after { background: #81C784; }
+        .section-accent .section-title::after { background: #A5D6A7; }
+
+        /* ===== ABOUT ===== */
+        .about-wrap {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        @media (min-width: 700px) {
+            .about-wrap { grid-template-columns: 1fr 1fr; }
+        }
+        .about-img {
+            width: 100%;
+            border-radius: 6px;
+            object-fit: cover;
+            max-height: 400px;
+        }
+        .about-text p {
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+        .about-address {
+            font-style: normal;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== SHAVE ICE FEATURE ===== */
+        .shave-ice {
+            text-align: center;
+        }
+        .shave-ice-img-wrap {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .shave-ice-img-wrap img {
+            width: 100%;
+            object-fit: cover;
+            max-height: 500px;
+        }
+        .shave-ice-price {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+        }
+        .shave-ice-sub {
+            font-size: 1.1rem;
+            color: #A5D6A7;
+            margin-top: 0.5rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* ===== OFFERINGS GRID ===== */
+        .offer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .offer-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        .offer-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            transform: translateY(-4px);
+        }
+        .offer-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .offer-card-body {
+            padding: 1.25rem;
+        }
+        .offer-card-body h3 {
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #1B5E20;
+            margin-bottom: 0.35rem;
+        }
+        .offer-card-body p {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        /* ===== GALLERY ===== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .gallery-grid img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .gallery-caption {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            color: #9E9E9E;
+            font-style: italic;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: #0a0a0a;
+            color: #ccc;
+            padding: 4rem 1.5rem 2rem;
+        }
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 700px) {
+            .footer-inner { grid-template-columns: 1fr 1fr; gap: 3rem; }
+        }
+        .footer h2 {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+        .footer-hours {
+            list-style: none;
+        }
+        .footer-hours li {
+            padding: 0.3rem 0;
+            font-size: 1rem;
+        }
+        .footer-hours li span {
+            color: #81C784;
+            font-weight: 600;
+        }
+        .footer-address {
+            font-style: normal;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+        .footer-map {
+            width: 100%;
+            height: 300px;
+            border: 0;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+        .footer-closing {
+            text-align: center;
+            color: #81C784;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid #222;
+        }
+        .footer-bottom {
+            text-align: center;
+            color: #555;
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        /* ===== PREFERS REDUCED MOTION ===== */
+        @media (prefers-reduced-motion: reduce) {
+            .hero-logo, .hero-tagline, .hero-est, .scroll-indicator,
+            .gs-fade, .gs-fade-left, .gs-fade-right, .gs-scale {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+
+        /* ===== GSAP FALLBACK (if CDN fails) ===== */
+        @keyframes fallback-fade-in {
+            to { opacity: 1; transform: none; }
         }
     </style>
 </head>
 <body>
-    <img src="lloydssilvastorelogo.jpg" alt="Lloyd's Silva Store — Est. 1946, Reest. 2026">
-    <p>Coming Soon</p>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+        <img class="hero-logo" src="lloydssilvastorelogo.jpg" alt="Lloyd's Silva Store logo, Est. 1946, Reest. 2026">
+        <p class="hero-tagline">Home of the $1 Shave Ice</p>
+        <p class="hero-est">Est. 1946 &bull; Reest. 2026</p>
+        <div class="scroll-indicator">Scroll</div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="section-green">
+        <div class="container">
+            <h2 class="section-title gs-fade">Our Story</h2>
+            <div class="about-wrap">
+                <img class="about-img gs-fade-left" src="images/IMG_9398.JPG" alt="Lloyd's Silva Store exterior banner in Ewa Beach" loading="lazy">
+                <div class="about-text gs-fade-right">
+                    <p>Lloyd's Silva Store has been a cornerstone of the Ewa Beach community since 1946. Reestablished in 2026, we're carrying on the tradition of serving our neighbors with aloha, just like the old days.</p>
+                    <p>Whether you're stopping by for a $1 shave ice, browsing kendamas and toys, or just talking story, everyone's welcome here.</p>
+                    <p>Come visit us!</p>
+                    <address class="about-address">91-455 Ewa Beach Rd, Ewa Beach, HI 96706</address>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== $1 SHAVE ICE ===== -->
+    <section class="section-dark shave-ice">
+        <div class="container">
+            <h2 class="section-title gs-fade">Our Famous Shave Ice</h2>
+            <div class="shave-ice-img-wrap gs-scale">
+                <img src="images/dollar-shave-ice.jpg" alt="Lloyd's Silva Store Home of da $1 Shave Ice sign with rainbow shave ice" loading="lazy">
+            </div>
+            <p class="shave-ice-price gs-fade">$1 Shave Ice</p>
+            <p class="shave-ice-sub gs-fade">The best deal in Ewa Beach</p>
+        </div>
+    </section>
+
+    <!-- ===== WHAT WE OFFER ===== -->
+    <section class="section-light">
+        <div class="container">
+            <h2 class="section-title gs-fade">What We Offer</h2>
+            <div class="offer-grid">
+                <div class="offer-card gs-fade">
+                    <img src="images/kendmas-store.JPG" alt="Lloyd's Silva Store branded kendamas in assorted colors" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Kendamas &amp; Toys</h3>
+                        <p>Big selection of kendamas for beginners and pros, including our own Lloyd's branded line. Come test your skills.</p>
+                    </div>
+                </div>
+                <div class="offer-card gs-fade">
+                    <img src="images/IMG_9461.JPG" alt="Snack display case at Lloyd's Silva Store" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Snacks &amp; Treats</h3>
+                        <p>Local favorites and grab-and-go snacks for the whole family.</p>
+                    </div>
+                </div>
+                <div class="offer-card gs-fade">
+                    <img src="images/IMG_9438.JPG" alt="Cold drink cooler stocked with sodas and juices at Lloyd's Silva Store" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Cold Drinks</h3>
+                        <p>Ice-cold sodas, juices, energy drinks, and Hawaiian Green Tea. Stay refreshed.</p>
+                    </div>
+                </div>
+                <div class="offer-card gs-fade">
+                    <img src="images/IMG_6969.JPG" alt="Lloyd's Silva Store green t-shirts on display" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Merch</h3>
+                        <p>Rep your neighborhood store with Lloyd's Silva Store tees and hats.</p>
+                    </div>
+                </div>
+                <div class="offer-card gs-fade">
+                    <img src="images/notary-public.JPG" alt="Notary Public sign at Lloyd's Silva Store" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Notary Public</h3>
+                        <p>Need something notarized? We got you. Walk-ins welcome.</p>
+                    </div>
+                </div>
+                <div class="offer-card gs-fade">
+                    <img src="images/lloyds-letters.JPG" alt="Lloyd's Letters by Aunty Ruby sign" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Lloyd's Letters by Aunty Ruby</h3>
+                        <p>Handwritten letters with heart, by Aunty Ruby.</p>
+                    </div>
+                </div>
+                <div class="offer-card gs-fade">
+                    <img src="images/professional-services.JPG" alt="Hawaii Detective and Guard Professional Services sign" loading="lazy">
+                    <div class="offer-card-body">
+                        <h3>Professional Services</h3>
+                        <p>Hawaii Detective &amp; Guard services available on-site.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== STORE VIBES ===== -->
+    <section class="section-accent">
+        <div class="container">
+            <h2 class="section-title gs-fade">Store Vibes</h2>
+            <div class="gallery-grid">
+                <img class="gs-scale" src="images/IMG_6991.JPG" alt="Lloyd's Silva Store exterior at night with green-lit sign" loading="lazy">
+                <img class="gs-scale" src="images/IMG_6976.JPG" alt="Lloyd's Silva Store branded green hat" loading="lazy">
+                <img class="gs-scale" src="images/IMG_9471.JPG" alt="Foosball table at Lloyd's Silva Store" loading="lazy">
+                <img class="gs-scale" src="images/mini-kendama-collectables.JPG" alt="Mini Tesabi kendama collectables in display case" loading="lazy">
+                <img class="gs-scale" src="images/beware-of-rooster.JPG" alt="Beware of Rooster sign" loading="lazy">
+                <img class="gs-scale" src="images/IMG_6981.JPG" alt="Lloyd's Silva Store t-shirt logo close-up" loading="lazy">
+                <img class="gs-scale" src="images/IMG_9444.JPG" alt="Tropical lamp decor inside Lloyd's Silva Store" loading="lazy">
+                <img class="gs-scale" src="images/IMG_9484.JPG" alt="House rules sign at Lloyd's Silva Store" loading="lazy">
+            </div>
+            <p class="gallery-caption gs-fade">More than a store, it's a gathering place.</p>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER / HOURS & VISIT ===== -->
+    <footer class="footer">
+        <div class="footer-inner gs-fade">
+            <div>
+                <h2>Hours</h2>
+                <ul class="footer-hours">
+                    <li><span>Monday &ndash; Sunday</span></li>
+                    <li>8:00 AM &ndash; 8:00 PM</li>
+                </ul>
+                <h2 style="margin-top: 2rem;">Visit Us</h2>
+                <address class="footer-address">
+                    91-455 Ewa Beach Rd<br>
+                    Ewa Beach, HI 96706
+                </address>
+            </div>
+            <div>
+                <iframe
+                    class="footer-map"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3718.5!2d-158.0078!3d21.3156!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7c006e4e56c1c8f7%3A0x2a7b0e8b8e8a1b2c!2s91-455+Ewa+Beach+Rd%2C+Ewa+Beach%2C+HI+96706!5e0!3m2!1sen!2sus!4v1700000000000"
+                    allowfullscreen
+                    title="Lloyd's Silva Store location on Google Maps">
+                </iframe>
+            </div>
+        </div>
+        <p class="footer-closing gs-fade">Come say Aloha — everyone's welcome at Lloyd's Silva Store.</p>
+        <p class="footer-bottom">&copy; 2026 Lloyd's Silva Store. All rights reserved.</p>
+    </footer>
+
+    <!-- ===== GSAP CDN ===== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        // Fallback: if GSAP fails to load, make everything visible
+        if (typeof gsap === 'undefined') {
+            document.querySelectorAll('.hero-logo, .hero-tagline, .hero-est, .scroll-indicator, .gs-fade, .gs-fade-left, .gs-fade-right, .gs-scale').forEach(function(el) {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+        } else {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // ===== HERO ENTRANCE =====
+            var heroTL = gsap.timeline({ defaults: { ease: 'power2.out' } });
+            heroTL
+                .to('.hero-logo', { opacity: 1, scale: 1, duration: 1, delay: 0.2 })
+                .to('.hero-tagline', { opacity: 1, y: 0, duration: 0.7 }, '-=0.4')
+                .to('.hero-est', { opacity: 1, y: 0, duration: 0.5 }, '-=0.3')
+                .to('.scroll-indicator', { opacity: 1, duration: 0.5 }, '-=0.2');
+
+            // Scroll indicator bounce
+            gsap.to('.scroll-indicator', {
+                y: 8,
+                duration: 1,
+                repeat: -1,
+                yoyo: true,
+                ease: 'power1.inOut',
+                delay: 2
+            });
+
+            // ===== SCROLL-TRIGGERED FADE UPS =====
+            gsap.utils.toArray('.gs-fade').forEach(function(el) {
+                gsap.to(el, {
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    ease: 'power2.out'
+                });
+            });
+
+            // ===== SCROLL-TRIGGERED SLIDE FROM LEFT =====
+            gsap.utils.toArray('.gs-fade-left').forEach(function(el) {
+                gsap.to(el, {
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 1,
+                    x: 0,
+                    duration: 0.9,
+                    ease: 'power2.out'
+                });
+            });
+
+            // ===== SCROLL-TRIGGERED SLIDE FROM RIGHT =====
+            gsap.utils.toArray('.gs-fade-right').forEach(function(el) {
+                gsap.to(el, {
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 1,
+                    x: 0,
+                    duration: 0.9,
+                    ease: 'power2.out'
+                });
+            });
+
+            // ===== SCROLL-TRIGGERED SCALE IN =====
+            gsap.utils.toArray('.gs-scale').forEach(function(el, i) {
+                gsap.to(el, {
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.7,
+                    delay: i * 0.1,
+                    ease: 'back.out(1.4)'
+                });
+            });
+
+            // ===== STAGGERED OFFER CARDS =====
+            ScrollTrigger.batch('.offer-card.gs-fade', {
+                start: 'top 85%',
+                onEnter: function(batch) {
+                    gsap.to(batch, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.6,
+                        stagger: 0.12,
+                        ease: 'power2.out'
+                    });
+                },
+                once: true
+            });
+        }
+    </script>
 </body>
 </html>
